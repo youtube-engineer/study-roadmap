@@ -33,7 +33,7 @@ export type Book = {
 };
 
 /**
- * 段。参考書をまとめる単位（「単語・文法」「長文」など）。
+ * 棚。参考書をまとめる単位（「単語・文法」「長文」など）。
  *
  * 枝分かれ（8章で取り下げたもの）とは別物。あれは「本線か補助か」という
  * 性質の分岐だったが、これは順番に進む区切り。経路は1本のまま。
@@ -136,12 +136,12 @@ export type RoadmapSummary = {
   isPinned: boolean;
 };
 
-/** 段をまたいで全部の参考書を順に見る。冊数や進捗を数えるときに使う */
+/** 棚をまたいで全部の参考書を順に見る。冊数や進捗を数えるときに使う */
 export function allItems(roadmap: Pick<Roadmap, "stages">): RoadmapItem[] {
   return roadmap.stages.flatMap((stage) => stage.items);
 }
 
-/** 段が終わったか。全部の本に印が付いていれば終わり。空の段は終わっていない */
+/** 棚が終わったか。全部の本に印が付いていれば終わり。空の棚は終わっていない */
 export function isStageDone(stage: RoadmapStage): boolean {
   return stage.items.length > 0 && stage.items.every((i) => i.isDone);
 }

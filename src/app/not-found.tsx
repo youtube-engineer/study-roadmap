@@ -5,7 +5,7 @@ export default function NotFound() {
     <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
       <h1 className="font-serif text-[1.2rem] font-semibold">このロードマップは見つかりませんでした</h1>
       <p className="text-[0.85rem] leading-relaxed text-ink-soft">
-        削除されたか、公開が取り消された可能性があります。
+        削除されたか、非公開になっています。
       </p>
       <Link
         href="/"

@@ -10,6 +10,7 @@ import type { Book } from "@/types/roadmap";
 import { RakutenCredit } from "./RakutenCredit";
 
 import { Sheet } from "./Sheet";
+import { newId } from "@/lib/uuid";
 
 type Status = "idle" | "loading" | "ok" | "timeout" | "error";
 
@@ -109,7 +110,7 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
     const title = (manualOpen ? manualTitle : query).trim();
     if (!title) return;
     onPick({
-      id: crypto.randomUUID(),
+      id: newId(),
       isbn: null,
       source: "manual",
       title,
@@ -126,7 +127,7 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
   const nothingFound = status === "ok" && results.length === 0 && query.trim() !== "";
 
   return (
-    <Sheet open={open} onClose={onClose} title="参考書をさがす">
+    <Sheet open={open} onClose={onClose} title="参考書を探す">
       {!manualOpen && (
       <div className="mx-4 flex items-center gap-2 rounded-[10px] border border-rule bg-sunk px-2.5 py-2 focus-within:border-accent">
         <SearchIcon className="flex-none text-ink-faint" />
@@ -134,7 +135,7 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
           ref={inputRef}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="書名で探す"
+          placeholder="書名・著者名"
           className="min-w-0 flex-1 border-0 bg-transparent zoom-safe text-[0.92rem] text-ink outline-none placeholder:text-ink-faint"
         />
       </div>
@@ -147,9 +148,9 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
       {!manualOpen && (
       <div className="px-4 pb-1 pt-2.5 text-[0.72rem] text-ink-faint">
         {query.trim() === ""
-          ? "いま売れている参考書"
+          ? "売れている参考書"
           : status === "loading"
-            ? "さがしています…"
+            ? "検索中…"
             : "検索結果"}
       </div>
       )}
@@ -174,15 +175,15 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
               aria-hidden="true"
               className="h-4 w-4 animate-spin rounded-full border-2 border-rule-strong border-t-thread"
             />
-            <span className="text-[0.82rem]">さがしています…</span>
+            <span className="text-[0.82rem]">検索中…</span>
           </div>
         ) : status === "timeout" ? (
           <Notice
-            title="検索が時間内に終わりませんでした"
-            detail="通信の状態を確かめて、もう一度お試しください。"
+            title="検索がタイムアウトしました"
+            detail="もう一度お試しください。"
           />
         ) : status === "error" ? (
-          <Notice title="検索できませんでした" detail="しばらくしてからもう一度お試しください。" />
+          <Notice title="検索できませんでした" detail="もう一度お試しください。" />
         ) : (
           <>
             {/*
@@ -285,7 +286,7 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
               }}
               className="flex-1 rounded-[10px] bg-accent px-4 py-2.5 text-[0.9rem] font-bold text-accent-ink hover:bg-accent-strong"
             >
-              {picked.length} 冊を棚に入れる
+              {picked.length}冊を追加
             </button>
           </div>
         </div>
@@ -294,10 +295,6 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
       <div className={manualOpen ? "px-4 pb-4 pt-1" : "border-t border-rule px-3 py-2.5"}>
         {manualOpen ? (
           <div className="flex flex-col gap-3.5">
-            <p className="text-[0.82rem] leading-relaxed text-ink-faint">
-              市販されていない教材も、名前を付けてロードマップに置けます。
-            </p>
-
             <div className="flex flex-col gap-1.5">
               <label htmlFor="manual-title" className="text-[0.76rem] font-bold text-ink-soft">
                 教材名
@@ -307,14 +304,14 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
                 autoFocus
                 value={manualTitle}
                 onChange={(e) => setManualTitle(e.target.value)}
-                placeholder="例：塾のオリジナルプリント"
+                placeholder="塾のプリントなど"
                 className="rounded-[9px] border border-rule bg-sunk zoom-safe px-3 py-2 text-[0.88rem] text-ink outline-none placeholder:text-ink-faint focus:border-accent"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label htmlFor="manual-author" className="text-[0.76rem] font-bold text-ink-soft">
-                出版社・作った人（任意）
+                出版社・作者（任意）
               </label>
               <input
                 id="manual-author"
@@ -339,7 +336,7 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
                 disabled={manualTitle.trim() === ""}
                 className="flex-1 rounded-[10px] bg-accent px-4 py-2.5 text-[0.88rem] font-bold text-accent-ink disabled:opacity-40 enabled:hover:bg-accent-strong"
               >
-                この教材を追加
+                追加
               </button>
             </div>
           </div>
@@ -359,11 +356,11 @@ export function SearchSheet({ open, onClose, onPick, present }: Props) {
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[0.85rem] font-bold text-ink">
                 {query.trim() === ""
-                  ? "リストに無い教材を手で追加"
-                  : `「${query.trim()}」を手で追加`}
+                  ? "手入力で追加"
+                  : `「${query.trim()}」を手入力で追加`}
               </span>
               <span className="block text-[0.73rem] text-ink-faint">
-                塾のプリントや自作ノートも置けます
+                塾のプリントや自作ノートなど
               </span>
             </span>
           </button>

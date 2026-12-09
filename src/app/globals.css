@@ -259,27 +259,8 @@
   }
 
   .book-lift {
-    animation: book-lift 150ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    animation: book-lift 90ms cubic-bezier(0.2, 0, 0, 1) forwards;
     transform-origin: center;
-  }
-
-  /**
-   * ★ **入力欄が勝手に拡大されるのを防ぐ。**
-   *
-   * iOS Safari は**文字が16px未満の入力欄に触れると画面ごと拡大する。**
-   * 戻すには自分でつまんで縮めるしかなく、押すたびにそれが起きる。
-   *
-   * 触る端末のときだけ16pxまで上げる。**パソコンの見た目は変えない**
-   * （小さい字のままでよく、そちらでは拡大も起きない）。
-   *
-   * 要素＋クラスにしてあるのは、Tailwind の `text-[…]` より
-   * 詳細度を高くして確実に勝つため。
-   */
-  @media (pointer: coarse) {
-    input.zoom-safe,
-    textarea.zoom-safe {
-      font-size: 16px;
-    }
   }
 
   .shelf-books {
@@ -287,7 +268,7 @@
      * ★ **縦も通す（`pan-y`）。**
      *
      * `pan-x` だけにすると、**棚の上に指を置いたままページを縦に送れない。**
-     * スマホでは画面の大半が棚なので、段と段の隙間を探さないとスクロール
+     * スマホでは画面の大半が棚なので、棚と棚の隙間を探さないとスクロール
      * できず、事実上ページが動かせなくなる（実機で「操作がしづらい」として出た）。
      *
      * 縦は `overflow-y: hidden` で棚自身が受けないので、そのままページへ抜ける。
@@ -316,5 +297,26 @@
 
   .shelf-books::-webkit-scrollbar {
     display: none;
+  }
+}
+
+/**
+ * ★ **入力欄が勝手に拡大されるのを防ぐ。**
+ *
+ * iOS Safari は**文字が16px未満の入力欄に触れると画面ごと拡大する。**
+ * 戻すには自分でつまんで縮めるしかなく、押すたびにそれが起きる。
+ *
+ * 触る端末のときだけ16pxまで上げる。**パソコンの見た目は変えない**
+ * （小さい字のままでよく、そちらでは拡大も起きない）。
+ *
+ * ⚠ **`@layer` の中に入れないこと。** Tailwind v4 の `text-[…]` は
+ * `@layer utilities` に入る。層をまたぐと**詳細度ではなく層の順で決まる**ので、
+ * `@layer components` に置いていたときは `input.zoom-safe` がいくら強くても
+ * 負けて、一度も効いていなかった。層の外の宣言はどの層よりも勝つ。
+ */
+@media (pointer: coarse) {
+  input.zoom-safe,
+  textarea.zoom-safe {
+    font-size: 16px;
   }
 }

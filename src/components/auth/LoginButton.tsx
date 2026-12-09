@@ -319,9 +319,6 @@ export function LoginButton({ next }: Props) {
               <span className="block truncate text-[0.86rem]">
                 {state?.email ?? "Googleアカウント"}
               </span>
-              <span className="block text-[0.72rem] text-ink-faint">
-                ロードマップは端末を変えても残ります
-              </span>
             </span>
           </div>
 
@@ -341,20 +338,16 @@ export function LoginButton({ next }: Props) {
       <Sheet
         open={conflict}
         onClose={() => setConflict(false)}
-        title="このアカウントには既に記録があります"
+        title="このアカウントには別のデータがあります"
       >
         <div className="flex flex-col gap-4 px-4 pb-5 pt-1">
           <p className="text-[0.87rem] leading-[1.8] text-ink-soft">
-            選んだGoogleアカウントには、別の記録が既にあります。そちらを開くと、
-            いまこの端末にある
+            切り替えると、この端末の
             {localCount > 0 ? `${localCount}本のロードマップ` : "ロードマップ"}
-            も一緒に持っていきます。
+            もそちらへ移ります。
           </p>
-          <p className="rounded-[10px] bg-sunk px-3.5 py-3 text-[0.79rem] leading-[1.75] text-ink-faint">
-            元々そのアカウントにあったルートには手を触れません。持っていったぶんが
-            増えるだけで、どちらも消えません。
-            <br />
-            次からはこの確認を出さずに開きます。
+          <p className="text-[0.79rem] leading-[1.75] text-ink-faint">
+            どちらのロードマップも消えません。
           </p>
 
           <button
@@ -362,14 +355,14 @@ export function LoginButton({ next }: Props) {
             onClick={startSwitch}
             className="w-full rounded-[10px] bg-accent px-4 py-3 text-[0.92rem] font-medium text-accent-ink hover:bg-accent-strong"
           >
-            そちらの記録を開く
+            切り替える
           </button>
           <button
             type="button"
             onClick={() => setConflict(false)}
             className="w-full py-1 text-[0.82rem] text-ink-soft underline underline-offset-[3px] hover:text-ink"
           >
-            やめる（ログインせずに続ける）
+            やめる
           </button>
         </div>
       </Sheet>

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { persistBook } from "@/lib/books/persist";
 import type { Book } from "@/types/roadmap";
+import { newId } from "@/lib/uuid";
 
 /**
  * 検索で選ばれた本を books に載せて、その id を返す。
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
    * 使う項目だけを、長さを切って組み直す。URLの検査は persist.ts。
    */
   const book: Book = {
-    id: clip(raw.id, MAX.id) ?? crypto.randomUUID(),
+    id: clip(raw.id, MAX.id) ?? newId(),
     title,
     author: clip(raw.author, MAX.author) ?? "",
     isbn: clip(raw.isbn, MAX.isbn),

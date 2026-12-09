@@ -176,16 +176,16 @@ export function createRoadmapSync(target: SyncTarget, options: SyncOptions = {})
   }
 
   /**
-   * 段を用意する。
+   * 棚を用意する。
    *
-   * **`upsert` にしているのは、最初の段がサーバーに無いまま参考書を入れようとして
-   * 外部キーで落ちるのを防ぐため。** 新しいロードマップの1段目は画面側で
+   * **`upsert` にしているのは、最初の棚がサーバーに無いまま参考書を入れようとして
+   * 外部キーで落ちるのを防ぐため。** 新しいロードマップの1つ目の棚は画面側で
    * 作られるだけで、ここを通っていない。
    */
   async function ensureStage(stage: {
     id: string;
     name: string;
-    /** 段の並び（配列の添字）。呼ぶ側が渡す */
+    /** 棚の並び（配列の添字）。呼ぶ側が渡す */
     position: number;
   }): Promise<void> {
     const supabase = getBrowserClient();
@@ -213,9 +213,9 @@ export function createRoadmapSync(target: SyncTarget, options: SyncOptions = {})
     /**
      * ★ **update だけにしないこと。行がまだ無いことがある。**
      *
-     * 1段目はロードマップと一緒に手元で作られるだけで、サーバーには
+     * 1つ目の棚はロードマップと一緒に手元で作られるだけで、サーバーには
      * **参考書を入れたときに初めて行ができる**（`ensureStage`）。
-     * update は空振りして**エラーも出ない**ので、名前を付けただけの段は
+     * update は空振りして**エラーも出ない**ので、名前を付けただけの棚は
      * 共有ページから丸ごと消える。
      */
     async renameStage(stage: { id: string; name: string; position: number }): Promise<void> {
@@ -233,12 +233,12 @@ export function createRoadmapSync(target: SyncTarget, options: SyncOptions = {})
     },
 
     /**
-     * 段の並び順。動かした段だけ更新すれば済む。
+     * 棚の並び順。動かした棚だけ更新すれば済む。
      *
      * ★ **`ensured` を見るだけにしないこと。** それは「このページで既に
      * 行を用意したか」でしかない。**読み込み直後は必ず false** なので、
      * 開いてすぐ並べ替えると**画面は動くのにサーバーには何も書かれない。**
-     * 次に開くと手元とサーバーの順が食い違い、**共有ページだけ段がバラバラ**
+     * 次に開くと手元とサーバーの順が食い違い、**共有ページだけ棚がバラバラ**
      * という形で表に出る。実際に1本そうなっていた。
      *
      * 行が既にあれば `ensureRoadmap()` は引き直して立てるだけ。
@@ -286,7 +286,7 @@ export function createRoadmapSync(target: SyncTarget, options: SyncOptions = {})
       }
     },
 
-    /** 段を消すと中の参考書も消える（on delete cascade） */
+    /** 棚を消すと中の参考書も消える（on delete cascade） */
     async removeStage(stageId: string): Promise<void> {
       const supabase = getBrowserClient();
       if (!supabase || !(await ensureRoadmap())) return;
@@ -306,7 +306,7 @@ export function createRoadmapSync(target: SyncTarget, options: SyncOptions = {})
       if (!supabase) return;
       if (!(await ensureRoadmap())) return;
 
-      // 段がまだサーバーに無いことがある（新しいロードマップの1段目）
+      // 棚がまだサーバーに無いことがある（新しいロードマップの1つ目の棚）
       await ensureStage(stage);
 
       const bookId = await persistBook(book);
@@ -327,7 +327,7 @@ export function createRoadmapSync(target: SyncTarget, options: SyncOptions = {})
     },
 
     /**
-     * 別の段へ移す。**順番はここで書かない**——`saveOrder` がまとめて書く。
+     * 別の棚へ移す。**順番はここで書かない**——`saveOrder` がまとめて書く。
      * 行き先が変わることだけを伝える。
      */
     async moveItem(itemId: string, stageId: string): Promise<void> {

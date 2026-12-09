@@ -27,6 +27,7 @@ import { CompletionSheet } from "./CompletionSheet";
 import { RoadmapDrawer } from "./RoadmapDrawer";
 import { Shelf } from "./Shelf";
 import type { RoadmapListProps } from "./SortableRoadmap";
+import { newId } from "@/lib/uuid";
 
 /**
  * 並べ替えできない棚。dnd-kit のチャンクが届くまでのあいだ表示する。
@@ -101,12 +102,12 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
   );
   const [hydrated, setHydrated] = useState(false);
 
-  /** 検索シートを開いた段。追加先が決まっていないと本の行き先がない */
+  /** 検索シートを開いた棚。追加先が決まっていないと本の行き先がない */
   const [addingTo, setAddingTo] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [detailId, setDetailId] = useState<string | null>(null);
   const [stageMenuId, setStageMenuId] = useState<string | null>(null);
-  /** 段の削除は中身ごと消えるので、押した先でもう一度確かめる */
+  /** 棚の削除は中身ごと消えるので、押した先でもう一度確かめる */
   const [confirmingStageId, setConfirmingStageId] = useState<string | null>(null);
 
   /**
@@ -134,8 +135,8 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
   } | null>(null);
 
   /**
-   * 消した段の控え。**中の参考書ごと控える。**
-   * 段を消すと本も一緒に消えるので、戻すときに本が無いと意味がない
+   * 消した棚の控え。**中の参考書ごと控える。**
+   * 棚を消すと本も一緒に消えるので、戻すときに本が無いと意味がない
    */
   const [removedStage, setRemovedStage] = useState<{
     stage: RoadmapStage;
@@ -197,7 +198,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
         /**
          * ★ **`shareSlug` と `isPublic` はサーバーのものを使う。**
          *
-         * 本文（名前・段・参考書）はローカルが新しいが、この2つは
+         * 本文（名前・棚・参考書）はローカルが新しいが、この2つは
          * **「外から何が見えるか」を決める値**で、サーバーが持っているものが
          * そのまま事実。手元の控えは古いことがある。
          *
@@ -217,7 +218,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
          * ★ **別の端末で編集されていたら、黙って手元を出さない。**
          *
          * 手元を優先するのは「同じ端末で続きを書く」ための規則で、
-         * **別の端末で足した段は手元に無い。** 気付かないまま手元の内容を
+         * **別の端末で足した棚は手元に無い。** 気付かないまま手元の内容を
          * 出し続けると、**共有ページだけ違うものが出ている**ように見える。
          * 実際に「公開と元で順番が違う」として表に出たのがこれだった。
          *
@@ -300,7 +301,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
   useEffect(() => {
     if (!idTaken) return;
     const previousId = doc.id;
-    const id = crypto.randomUUID();
+    const id = newId();
     const next = { ...doc, id, shareSlug: newShareSlug() };
 
     void (async () => {
@@ -339,7 +340,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
     [],
   );
 
-  /** 段の中身を書き換える小道具 */
+  /** 棚の中身を書き換える小道具 */
   const patchStage = useCallback(
     (stageId: string, fn: (stage: RoadmapStage) => RoadmapStage) => {
       setDoc((d) => ({
@@ -409,7 +410,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
     [findItem, patchStage, sync],
   );
 
-  /** 段の玉を押したとき。段の中の本をまとめて切り替える */
+  /** 棚の玉を押したとき。棚の中の本をまとめて切り替える */
   const toggleStage = useCallback(
     (stageId: string) => {
       const stage = doc.stages.find((s) => s.id === stageId);
@@ -483,7 +484,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
       if (!stage) return;
 
       const item: RoadmapItem = {
-        id: crypto.randomUUID(),
+        id: newId(),
         bookId: book.id,
         isDone: false,
         roundsTarget: null,
@@ -555,9 +556,9 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
   }, [removed, doc.stages, sync]);
 
   /**
-   * 参考書を（別の段かもしれない）位置へ移す。
+   * 参考書を（別の棚かもしれない）位置へ移す。
    *
-   * 段をまたぐ移動も同じ経路で扱う。握りは `touch-action: none` なので、
+   * 棚をまたぐ移動も同じ経路で扱う。握りは `touch-action: none` なので、
    * いったん掴めば方向の制限は無い（9章）。
    */
   const moveItem = useCallback(
@@ -597,7 +598,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
       /**
        * ★ **並べ替えたら、並び順は丸ごと送る。**
        * 配列がそのまま正なので、ここで「どこに挟むか」を計算する必要が無い。
-       * 段をまたいだときは行き先も伝える（`position` だけでは stage_id が変わらない）。
+       * 棚をまたいだときは行き先も伝える（`position` だけでは stage_id が変わらない）。
        */
       if (found.stage.id !== toStageId) void sync.moveItem(itemId, toStageId);
       void sync.saveOrder(stages);
@@ -605,7 +606,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
     [doc.stages, findItem, sync],
   );
 
-  /** 段の並び替え。玉を掴んで動かしたとき */
+  /** 棚の並び替え。玉を掴んで動かしたとき */
   const reorderStages = useCallback(
     (activeId: string, overId: string) => {
       const from = doc.stages.findIndex((s) => s.id === activeId);
@@ -623,7 +624,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
   );
 
   const addStage = useCallback(() => {
-    const stage: RoadmapStage = { id: crypto.randomUUID(), name: "", items: [] };
+    const stage: RoadmapStage = { id: newId(), name: "", items: [] };
     setDoc((d) => ({ ...d, stages: [...d.stages, stage] }));
     void sync.addStage({ id: stage.id, name: "", position: doc.stages.length });
   }, [doc.stages.length, sync]);
@@ -641,11 +642,11 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
   );
 
   /**
-   * 段を消す。中の参考書も一緒に消える。最後の1段は残す。
+   * 棚を消す。中の参考書も一緒に消える。最後の1つの棚は残す。
    *
    * **サーバーへの削除だけを数秒遅らせる**（ロードマップや参考書の削除と同じ作り）。
    * 確認を二重にするより、まず実行して戻せる方がこの設計と揃う（画面設計 09）。
-   * 段は中の本ごと消えるので、確認だけでは事故ったときに取り返しがつかない。
+   * 棚は中の本ごと消えるので、確認だけでは事故ったときに取り返しがつかない。
    */
   const removeStage = useCallback(
     (stageId: string) => {
@@ -795,14 +796,14 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
       {elsewhere && (
         <div className="mx-4 mb-3 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-[10px] border border-rule-strong bg-sunk px-3.5 py-2.5 md:mx-6">
           <span className="flex-1 text-[0.8rem] leading-relaxed text-ink-soft">
-            別の端末でも編集されています。いまはこの端末の内容を出しています。
+            別の端末で編集された内容があります。
           </span>
           <button
             type="button"
             onClick={loadFromServer}
             className="flex-none rounded-[8px] border border-rule-strong bg-raised px-3 py-1.5 text-[0.78rem] font-bold text-ink-soft hover:border-accent hover:text-accent-strong"
           >
-            別の端末の内容を読み込む
+            読み込む
           </button>
         </div>
       )}
@@ -836,7 +837,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
 
         <div className="h-5 md:h-7" />
 
-        {/* 段を追加 */}
+        {/* 棚を追加 */}
         {hydrated && (
         <section className="relative pl-[46px]">
           <span className="absolute inset-y-0 left-[15px] flex w-[22px] justify-center">
@@ -854,7 +855,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
               onClick={addStage}
               className="w-full rounded-xl border-2 border-dashed border-rule-strong px-3.5 py-3 text-left text-[0.9rem] font-bold text-ink-soft transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent-strong"
             >
-              ＋ 段を追加
+              ＋ 棚を追加
             </button>
           </div>
           <div className="h-4" />
@@ -886,8 +887,8 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
               onKeyDown={onTitleKeyDown}
               rows={1}
               maxLength={60}
-              placeholder="ここに目標を書く"
-              aria-label="このロードマップの目標"
+              placeholder="目標を書く"
+              aria-label="目標"
               className="mt-0.5 w-full resize-none overflow-hidden border-0 bg-transparent p-0 text-[1.02rem] font-bold leading-[1.45] text-thread outline-none placeholder:font-semibold placeholder:text-ink-faint md:text-[1.15rem]"
             />
           </div>
@@ -900,8 +901,8 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
         message={
           removedStage
             ? removedStage.stage.items.length > 0
-              ? `「${removedStage.stage.name || "名前のない段"}」と${removedStage.stage.items.length}冊を消した`
-              : `「${removedStage.stage.name || "名前のない段"}」を消した`
+              ? `「${removedStage.stage.name || "名前のない棚"}」と${removedStage.stage.items.length}冊を消した`
+              : `「${removedStage.stage.name || "名前のない棚"}」を消した`
             : null
         }
         onDismiss={() => setRemovedStage(null)}
@@ -946,13 +947,13 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
           setStageMenuId(null);
           setConfirmingStageId(null);
         }}
-        title="段の設定"
+        title="棚の設定"
       >
         {stageMenu && (
           <div className="flex flex-col gap-3 px-4 pb-5 pt-1">
             <div className="rounded-[10px] bg-sunk px-3.5 py-3">
               <div className="text-[0.95rem] font-medium">
-                {stageMenu.name || "名前のない段"}
+                {stageMenu.name || "名前のない棚"}
               </div>
               <div className="mt-0.5 font-mono text-[0.7rem] text-ink-faint">
                 参考書 {stageMenu.items.length} 冊
@@ -961,11 +962,11 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
 
             {doc.stages.length > 1 ? (
               <>
-                <p className="text-[0.82rem] leading-relaxed text-ink-faint">
-                  {stageMenu.items.length > 0
-                    ? `中の${stageMenu.items.length}冊も一緒に消えます。消したあと数秒は取り消せます。`
-                    : "消したあと数秒は取り消せます。"}
-                </p>
+                {stageMenu.items.length > 0 && (
+                  <p className="text-[0.82rem] leading-relaxed text-ink-faint">
+                    中の{stageMenu.items.length}冊も消えます。
+                  </p>
+                )}
                 {/* 朱は最後の1つだけ（ドロワーの削除と同じ考え） */}
                 {confirmingStageId === stageMenu.id ? (
                   <>
@@ -994,13 +995,13 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
                     onClick={() => setConfirmingStageId(stageMenu.id)}
                     className="w-full rounded-[10px] border border-rule-strong px-4 py-3 text-[0.88rem] text-ink-soft transition-colors hover:border-thread hover:text-thread focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-thread"
                   >
-                    この段を消す
+                    この棚を消す
                   </button>
                 )}
               </>
             ) : (
               <p className="text-[0.82rem] leading-relaxed text-ink-faint">
-                最後の1段は消せません。
+                最後の1つは消せません。
               </p>
             )}
 

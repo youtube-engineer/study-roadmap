@@ -5,6 +5,7 @@ import { getBrowserClient } from "@/lib/supabase/client";
 import type { Book } from "@/types/roadmap";
 
 import { newShareSlug } from "./slug";
+import { newId as makeId } from "@/lib/uuid";
 
 /**
  * この端末に残っている作りかけを、今ログインしているアカウントのものとして作り直す。
@@ -140,7 +141,7 @@ export async function carryLocalRoadmapsToCurrentUser(): Promise<CarryResult> {
       : { error: { code: "23505" } as { code: string } };
 
     if (error?.code === "23505") {
-      newId = crypto.randomUUID();
+      newId = makeId();
       ({ error } = await insertRoadmap(newId));
     }
 
@@ -150,14 +151,14 @@ export async function carryLocalRoadmapsToCurrentUser(): Promise<CarryResult> {
     }
 
     /**
-     * 段を作り直す。元id → 新id を持っておかないと参考書の行き先が決まらない。
+     * 棚を作り直す。元id → 新id を持っておかないと参考書の行き先が決まらない。
      * 並びは**配列の添字をそのまま**入れる（手元の順がそのまま正）。
      */
     const orderedStages = local.roadmap.stages;
     const stageRows = orderedStages.map((stage, position) => ({
       from: stage.id,
       row: {
-        id: crypto.randomUUID(),
+        id: makeId(),
         roadmap_id: newId,
         name: stage.name,
         position,

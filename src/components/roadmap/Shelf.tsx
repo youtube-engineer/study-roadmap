@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 
 import { CheckIcon } from "@/components/ui/icons";
+import { GRIP_ATTRIBUTE } from "@/lib/dnd/grip";
 import { isStageDone } from "@/types/roadmap";
 import type { RoadmapStage } from "@/types/roadmap";
 
@@ -21,8 +22,12 @@ type Props = ShelfHandlers & {
   index: number;
   /** 読み取り専用（共有ページ）では操作を出さない */
   readOnly?: boolean;
-  /** 段の玉に付けるドラッグの手。段はここを掴んで動かす */
+  /** 玉に付けるドラッグの手。棚はここを掴んで動かす */
   beadProps?: HTMLAttributes<HTMLDivElement>;
+  /** 名前の左の握り（⠿）に付けるドラッグの手。玉と同じものを動かす */
+  handleProps?: HTMLAttributes<HTMLDivElement>;
+  /** この棚を掴んでいる最中か */
+  dragging?: boolean;
   /** 空の棚にも本を落とせるようにするための参照 */
   shelfDropRef?: Ref<HTMLDivElement>;
   /** 棚に並ぶ本。並べ替えの有無で中身が変わる */
@@ -30,16 +35,17 @@ type Props = ShelfHandlers & {
 };
 
 /**
- * 段ひとつ。左を紐と玉が通り、その右に棚が載る。
+ * 棚ひとつ。左を紐と玉が通り、その右に棚が載る。
  *
- * **紐が段と段をつなぐ**ので、棚が並んだだけの画面にならない。
+ * **紐が棚と棚をつなぐ**ので、棚が並んだだけの画面にならない。
  * 経路は1本のままで、枝分かれではない（8章で取り下げたのはそちら）。
  */
 export function Shelf({
   stage,
-  index,
   readOnly = false,
   beadProps,
+  handleProps,
+  dragging = false,
   shelfDropRef,
   children,
   onToggleStage,
@@ -146,7 +152,7 @@ export function Shelf({
   };
 
   return (
-    <section className="relative pl-[46px] md:pl-[58px]">
+    <section className="group/shelf relative pl-[46px] md:pl-[58px]">
       <span className="absolute inset-y-0 left-[15px] flex w-[22px] justify-center md:left-[22px]">
         <span
           aria-hidden="true"
@@ -155,18 +161,23 @@ export function Shelf({
           }`}
         />
         {/*
-          玉は2つの役割を持つ。押せば段の終了を切り替え、つまめば段を動かせる。
+          玉は2つの役割を持つ。押せば棚の終了を切り替え、つまめば棚を動かせる。
           **`<button>` にしない。** センサーはボタンの上でドラッグを始めない作り
           なので、ボタンにすると掴めなくなる（9章）。
           当たり判定は 24px の玉に対して 44px まで広げる。
         */}
         <div
           {...beadProps}
+          /*
+            **握りとして扱う**（`roadmap-sensor.ts`）。長押しを待たずに、
+            6px 動いた時点で掴む。押しただけなら今までどおり終了の切り替え。
+          */
+          {...(readOnly ? {} : { [GRIP_ATTRIBUTE]: "" })}
           role={readOnly ? undefined : "button"}
           tabIndex={readOnly ? undefined : 0}
           aria-pressed={readOnly ? undefined : done}
           aria-label={
-            readOnly ? undefined : done ? "この段を未終了に戻す" : "この段を終了にする"
+            readOnly ? undefined : done ? "この棚を未終了に戻す" : "この棚を終了にする"
           }
           onClick={readOnly ? undefined : toggle}
           onKeyDown={
@@ -185,11 +196,44 @@ export function Shelf({
             done ? "bg-thread text-white" : "bg-raised text-thread"
           } ${readOnly ? "" : "cursor-grab active:cursor-grabbing"}`}
         >
-          {done ? <CheckIcon size={12} /> : index + 1}
+          {/*
+            **番号ではなく下向きの矢印。** 番号だと「1番目の棚」という順位に読めるが、
+            言いたいのは「上から下へ進む」という流れの方。終えた棚はチェックに変わる。
+          */}
+          {done ? <CheckIcon size={12} /> : <DownIcon />}
         </div>
       </span>
 
       <div className="flex min-h-7 items-baseline gap-2 pr-4 md:pr-6">
+        {/*
+          ★ **動かせることを見せる握り（Notion の ⠿ と同じ）。**
+          玉もつまめるが、玉は押すと終了が切り替わるので「動かせる」とは読めない。
+          タッチ端末にはホバーが無いので**常に薄く出しておき**、
+          パソコンでは棚に乗ったときに濃くする。
+        */}
+        {!readOnly && (
+          <div
+            {...handleProps}
+            {...{ [GRIP_ATTRIBUTE]: "" }}
+            aria-hidden="true"
+            title="ドラッグで並べ替え"
+            className={`-ml-2 grid h-7 w-6 flex-none touch-none select-none place-items-center self-center rounded-[6px] transition-colors ${
+              dragging
+                ? "cursor-grabbing bg-sunk text-ink-soft"
+                : "cursor-grab text-ink-faint/60 hover:bg-sunk hover:text-ink-soft group-hover/shelf:text-ink-faint"
+            }`}
+          >
+            <svg viewBox="0 0 10 16" width="10" height="16" fill="currentColor">
+              <circle cx="2.5" cy="3" r="1.4" />
+              <circle cx="7.5" cy="3" r="1.4" />
+              <circle cx="2.5" cy="8" r="1.4" />
+              <circle cx="7.5" cy="8" r="1.4" />
+              <circle cx="2.5" cy="13" r="1.4" />
+              <circle cx="7.5" cy="13" r="1.4" />
+            </svg>
+          </div>
+        )}
+
         {readOnly ? (
           /*
             **名前が無いなら何も出さない。** 「（名前なし）」と書くと、
@@ -203,8 +247,8 @@ export function Shelf({
             onKeyDown={onNameKeyDown}
             /* 見出しなので短く。OGP画像でも14字で切っている */
             maxLength={20}
-            placeholder="段の名前"
-            aria-label="段の名前"
+            placeholder="棚の名前"
+            aria-label="棚の名前"
             className={`min-w-0 flex-1 border-0 bg-transparent p-0 text-[1.05rem] font-bold tracking-[-0.01em] outline-none placeholder:font-medium placeholder:text-ink-faint ${
               done ? "text-ink-soft" : "text-ink-title"
             }`}
@@ -231,7 +275,7 @@ export function Shelf({
           <button
             type="button"
             onClick={() => onOpenStageMenu?.(stage.id)}
-            aria-label={`${stage.name || "この段"} の設定`}
+            aria-label={`${stage.name || "この棚"} の設定`}
             className="-mr-2 grid h-7 w-7 flex-none place-items-center rounded-full text-ink-faint hover:bg-sunk hover:text-ink-soft"
           >
             <span aria-hidden="true" className="text-[0.95rem] leading-none">
@@ -269,7 +313,7 @@ export function Shelf({
             <button
               type="button"
               onClick={() => onAddBook?.(stage.id)}
-              aria-label="この段に参考書を追加"
+              aria-label="この棚に参考書を追加"
               /* 木の上なので、地の色ではなく濃淡で見せる */
               className="book-size mt-[17px] grid flex-none place-items-center rounded-[5px] border-2 border-dashed border-black/25 bg-black/[0.04] text-[1.4rem] text-black/45 transition-colors hover:border-black/45 hover:bg-black/10 hover:text-black/70"
             >
@@ -300,14 +344,15 @@ export function Shelf({
 
         {/*
           横に送る矢印。**端に着いたら出さない**（押せないボタンを置かない）。
-          棚の中に置くので、木の上でも読めるよう白い丸に濃い字を載せる。
+          板を載せると木の上で浮くので、側板の影を濃くしてそこに白い矢印を置く。
+          「奥へ続いている」の影と同じものに見えるので、棚の一部として読める。
         */}
         {edge.left && (
           <button
             type="button"
             onClick={() => slide(-1)}
             aria-label="左へ送る"
-            className="absolute left-1.5 top-1/2 z-[3] grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-[0_1px_4px_rgba(0,0,0,0.45)] transition hover:bg-white active:scale-95"
+            className="absolute left-0 top-[11px] bottom-[14px] z-[3] grid w-8 justify-items-start pl-1 bg-gradient-to-r from-black/45 via-black/20 to-transparent place-items-center text-white/65 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition-colors hover:text-white active:text-white"
           >
             <ArrowIcon direction="left" />
           </button>
@@ -317,7 +362,7 @@ export function Shelf({
             type="button"
             onClick={() => slide(1)}
             aria-label="右へ送る"
-            className="absolute right-1.5 top-1/2 z-[3] grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-[0_1px_4px_rgba(0,0,0,0.45)] transition hover:bg-white active:scale-95"
+            className="absolute right-0 top-[11px] bottom-[14px] z-[3] grid w-8 justify-items-end pr-1 bg-gradient-to-l from-black/45 via-black/20 to-transparent place-items-center text-white/65 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition-colors hover:text-white active:text-white"
           >
             <ArrowIcon direction="right" />
           </button>
@@ -334,7 +379,7 @@ export function Shelf({
         <div className="shelf-board" />
 
         {/*
-          どこまで進んだかを棚板の上に線で出す。玉と紐だけだと段の中の進み具合が
+          どこまで進んだかを棚板の上に線で出す。玉と紐だけだと棚の中の進み具合が
           分からない。臙脂は経路と進捗（8章）なので役割も混ざらない
         */}
         {!readOnly && stage.items.length > 0 && (
@@ -355,12 +400,27 @@ export function Shelf({
 
 function ArrowIcon({ direction }: { direction: "left" | "right" }) {
   return (
-    <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+    <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
       <path
         d={direction === "left" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}
         fill="none"
         stroke="currentColor"
         strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function DownIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+      <path
+        d="M12 5v14M6 13l6 6 6-6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
         strokeLinecap="round"
         strokeLinejoin="round"
       />

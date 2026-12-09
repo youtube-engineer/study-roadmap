@@ -22,16 +22,19 @@ import { GRIP_ATTRIBUTE } from "./grip";
  */
 
 /**
- * 握りから始めたとき: 6px 動いた時点で掴む。
+ * 握りから始めたとき: 3px 動いた時点で掴む（6px だと掴むまでに一拍あった）。
  *
  * 押した瞬間から動く体感は保ちつつ、指を置いただけの微動では掴まない。
  * **握り自体を狭くしてあるのが本命の対処**（`BookSpine` の `GRIP_WIDTH`）で、
  * ここはその取りこぼしを拾うだけ。
  */
-const GRIP_CONSTRAINT = { distance: 6 };
+const GRIP_CONSTRAINT = { distance: 3 };
 
 /**
- * 本そのものから始めたとき: **150ms の長押し。**
+ * 本そのものから始めたとき: **120ms の長押し。**
+ *
+ * ⚠ **これ以上縮めないこと。** ふつうのタップも 100ms 前後指が乗っているので、
+ * 短くすると本を開くつもりのタップで掴んでしまう。
  *
  * 横フリックは棚から取り上げてある（矢印ボタンが担う）ので、取り合うのは
  * 縦の送りだけ。指を動かせば `tolerance` で中止されるため、短くしてよい。
@@ -39,7 +42,7 @@ const GRIP_CONSTRAINT = { distance: 6 };
  * ⚠ **`tolerance` は 8 のまま触らないこと。** ここを 5 に狭めたときは、
  * 指のわずかなぶれで毎回中止されて**まったく掴めなくなった。**
  */
-const BODY_CONSTRAINT = { delay: 150, tolerance: 8 };
+const BODY_CONSTRAINT = { delay: 120, tolerance: 8 };
 
 /** 握りの目印。CSS 側の touch-action: none もこの属性に当てる */
 

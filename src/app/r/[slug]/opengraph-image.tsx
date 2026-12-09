@@ -59,7 +59,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
   const titleSize = title.length <= 11 ? 60 : title.length <= 17 ? 50 : title.length <= 25 ? 42 : 36;
 
   const font = await loadJapaneseFont(
-    `${title}${goal}${rows.map((r) => r.stage.name).join("")}参考書ロードマップ冊段0123456789`,
+    `${title}${goal}${rows.map((r) => r.stage.name).join("")}参考書ロードマップ冊棚つまだ空0123456789`,
   );
   const fonts = font
     ? [{ name: "Noto Sans JP", data: font, weight: 700 as const, style: "normal" as const }]
@@ -133,7 +133,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           }}
         />
         <div style={{ display: "flex", height: 54, alignItems: "center", fontSize: 25, color: "#6b6e75" }}>
-          {stageCount > 0 ? `${stageCount} 段` : "これから作るところ"}
+          {stageCount > 0 ? `棚 ${stageCount}つ` : "まだ空"}
         </div>
       </div>
     </div>
@@ -211,7 +211,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         ) : null}
 
         <div style={{ display: "flex", fontSize: 25, color: "#6b6e75" }}>
-          参考書 {items.length} 冊{stageCount > 0 ? `　·　${stageCount} 段` : ""}
+          参考書 {items.length} 冊{stageCount > 0 ? `　·　棚 ${stageCount}つ` : ""}
         </div>
       </div>
 
@@ -232,7 +232,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
         />
 
         {/*
-          **段が少ないときは縦中央に置く。** 上に寄せると、1段のロードマップで
+          **棚が少ないときは縦中央に置く。** 上に寄せると、棚が1つのロードマップで
           下半分が丸ごと空いて壊れたカードに見える。
         */}
         <div

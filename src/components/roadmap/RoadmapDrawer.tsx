@@ -45,7 +45,7 @@ function byRecency(a: RoadmapSummary, b: RoadmapSummary): number {
 }
 
 /** 「5冊 · 2冊終了 · 3日前」。数えるのではなく、状態が一目で読めればいい */
-/** 全部に印が付いたか。空のロードマップは終わっていない（8章の段と同じ導出） */
+/** 全部に印が付いたか。空のロードマップは終わっていない（8章の棚と同じ導出） */
 function isFinished(s: RoadmapSummary): boolean {
   return s.totalCount > 0 && s.doneCount === s.totalCount;
 }
@@ -69,7 +69,7 @@ function metaLine(s: RoadmapSummary, showWhen: boolean): string {
     parts.push(`${s.totalCount}冊`);
     // 走りきったぶんは見出しの印が言うので、ここでは繰り返さない
     if (!isFinished(s)) {
-      parts.push(s.doneCount === 0 ? "まだ始めていない" : `${s.doneCount}冊終了`);
+      if (s.doneCount > 0) parts.push(`${s.doneCount}冊終了`);
     }
   }
   const when = showWhen ? relativeTime(touchedAt(s)) : "";
@@ -283,11 +283,14 @@ export function RoadmapDrawer({ serverSummaries, currentId }: Props) {
           }`}
         >
           {/*
-            サービス名は出さない。**中にいる人には要らない。**
-            名乗る必要があるのは共有ページ（外から来た人が見る画面）だけ。
-            ここに置くと、切り替える道具として使う画面の一等地を説明語が占める。
+            **見出しは「ロードマップ一覧」。** 何も書かないと、初めて開いた人には
+            これが何の一覧なのか分からない。サービス名は出さない
+            （中にいる人には要らない。名乗るのは共有ページだけ）。
           */}
-          <ul className="flex-1 overflow-y-auto px-2 py-3">
+          <h2 className="flex-none px-4 pb-1 pt-4 text-[0.95rem] font-bold text-ink-title">
+            ロードマップ一覧
+          </h2>
+          <ul className="flex-1 overflow-y-auto px-2 pb-3 pt-1">
             {summaries.length === 0 && (
               <li className="px-2 py-6 text-[0.8rem] leading-relaxed text-ink-faint">
                 まだ1本もありません。
@@ -339,7 +342,7 @@ export function RoadmapDrawer({ serverSummaries, currentId }: Props) {
                       {/*
                         走りきったものには印を付ける。一覧で見分けがつかないと、
                         終わったルートを開いて確かめることになる。
-                        朱は経路と進捗（8章）なので、段の玉と同じ意味で読める。
+                        朱は経路と進捗（8章）なので、棚の玉と同じ意味で読める。
                       */}
                       {isFinished(s) && (
                         <span
@@ -387,7 +390,7 @@ export function RoadmapDrawer({ serverSummaries, currentId }: Props) {
           setConfirming(null);
           setConfirmedOnce(false);
         }}
-        title="このロードマップを削除する"
+        title="ロードマップの設定"
       >
         {confirming && (
           <div className="flex flex-col gap-4 px-4 pb-5 pt-1">
@@ -400,11 +403,11 @@ export function RoadmapDrawer({ serverSummaries, currentId }: Props) {
               </div>
             </div>
 
-            <p className="text-[0.82rem] leading-[1.75] text-ink-faint">
-              {confirming.isPublic
-                ? "公開中です。共有したリンクは開けなくなります。消したあと数秒は取り消せます。"
-                : "並べた順番とメモも一緒に消えます。消したあと数秒は取り消せます。"}
-            </p>
+            {confirming.isPublic && !confirming.isPinned && (
+              <p className="text-[0.82rem] leading-[1.75] text-ink-faint">
+                公開中です。削除すると共有リンクも開けなくなります。
+              </p>
+            )}
 
             {/*
               ★ **固定は削除の手前に置く。**
@@ -418,12 +421,12 @@ export function RoadmapDrawer({ serverSummaries, currentId }: Props) {
               onClick={() => togglePinned(confirming)}
               className="w-full rounded-[10px] border border-rule-strong px-4 py-3 text-[0.88rem] text-ink-soft transition-colors hover:border-accent hover:text-accent-strong"
             >
-              {confirming.isPinned ? "固定を解除する" : "固定する（消せなくなる）"}
+              {confirming.isPinned ? "固定を解除する" : "固定する"}
             </button>
 
             {confirming.isPinned ? (
               <p className="text-[0.8rem] leading-relaxed text-ink-faint">
-                固定しているあいだは削除できません。
+                固定中は削除できません。
               </p>
             ) : (
             <>

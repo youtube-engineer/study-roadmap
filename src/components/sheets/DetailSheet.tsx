@@ -95,9 +95,10 @@ export function DetailSheet({
     (book?.title?.trim() ? search(book.title.trim()) : null);
 
   return (
-    <Sheet open={Boolean(item)} onClose={commit} title={readOnly ? "参考書" : "参考書の設定"}>
+    <Sheet open={Boolean(item)} onClose={commit} title="参考書">
       {item && book && (
-        <div className="flex flex-col gap-4 overflow-y-auto px-4 pb-5 pt-1.5">
+        <>
+        <div className="flex min-h-0 flex-col gap-4 overflow-y-auto px-4 pb-3 pt-1.5">
           {/* どの本を触っているかが表紙で分かるように、ここは大きく見せる */}
           <div className="flex items-start gap-3.5">
             <BookCover book={book} size="lg" />
@@ -136,42 +137,45 @@ export function DetailSheet({
             >
               {item.isDone ? <CheckIcon size={14} /> : null}
             </span>
-            {item.isDone ? "この参考書は終了した" : "終了にする"}
+            {item.isDone ? "終了済み" : "終了にする"}
           </button>
           )}
 
           {readOnly ? (
             <div className="flex flex-col gap-2">
-              <span className="text-[0.8rem] font-bold text-ink-soft">
-                この本を使うときのメモ
-              </span>
+              <span className="text-[0.8rem] font-bold text-ink-soft">メモ</span>
               {item.note ? (
                 <p className="whitespace-pre-wrap rounded-[10px] bg-sunk px-3 py-2.5 text-[0.88rem] leading-[1.8] text-ink-soft">
                   {item.note}
                 </p>
               ) : (
-                <p className="text-[0.8rem] text-ink-faint">メモはありません。</p>
+                <p className="text-[0.8rem] text-ink-faint">なし</p>
               )}
             </div>
           ) : (
           <div className="flex flex-col gap-2">
             <label htmlFor="item-note" className="text-[0.8rem] font-bold text-ink-soft">
-              この本を使うときのメモ
+              メモ
             </label>
             <textarea
               id="item-note"
               value={note}
               onChange={(e) => setNote(e.target.value)}
               rows={4}
-              placeholder="例：知らない単語だけ付箋を貼って、2周目からは付箋の分だけやる"
+              placeholder="進め方や使い方"
               className="w-full resize-y rounded-[10px] border border-rule bg-sunk px-3 py-2.5 zoom-safe text-[0.88rem] leading-[1.7] text-ink outline-none placeholder:text-ink-faint focus:border-accent"
             />
-            <p className="text-[0.72rem] text-ink-faint">
-              共有したとき、このメモが相手に読まれる部分になる。
-            </p>
           </div>
           )}
 
+        </div>
+
+        {/*
+          ★ 買う・外すはスクロールの外に置く。中にあると、下までスクロールした
+          状態では「スクロールの途中」と判定されて、払っても閉じない（Sheet.tsx）。
+          ここはいつも見えていて、どこから払っても閉じる。
+        */}
+        <div className="flex flex-none flex-col gap-4 px-4 pb-5 pt-3">
           {/*
             買える場所。**カードではなくここに置く。** カードは紐と玉で構造を
             担っていて、ボタンを足すと経路が買い物リストに戻る（CLAUDE.md 8章）。
@@ -179,6 +183,7 @@ export function DetailSheet({
             **メモより下に置く。** 開いてすぐ読みたいのは自分で書いたメモで、
             買う場所はその後でいい。
           */}
+
           {buyUrl && (
             <a
               href={buyUrl}
@@ -209,7 +214,7 @@ export function DetailSheet({
               閉じる
             </button>
           ) : (
-          <div className="flex items-center gap-2.5">
+          <div className="mt-4 flex items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={() => {
@@ -223,6 +228,7 @@ export function DetailSheet({
           </div>
           )}
         </div>
+        </>
       )}
     </Sheet>
   );

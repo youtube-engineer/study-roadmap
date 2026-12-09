@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import { listLocal } from "@/lib/db/local";
 import type { RoadmapSummary } from "@/types/roadmap";
+import { newId } from "@/lib/uuid";
 
 /**
  * 入口。最後に触ったルートを開く。1本も無ければ空のルートを開く。
@@ -33,7 +34,7 @@ export function HomeEntry({ serverSummaries }: { serverSummaries: RoadmapSummary
 
       // 何も無い人には空のルートを開く。ここでは保存しない——
       // 開いただけで何もしなかったぶんが一覧に溜まらないようにするため
-      router.replace(`/roadmaps/${recent ? recent.id : crypto.randomUUID()}`);
+      router.replace(`/roadmaps/${recent ? recent.id : newId()}`);
     });
 
     return () => {

@@ -4,6 +4,7 @@ import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 
 import { allItems } from "@/types/roadmap";
 import type { Book, Roadmap, RoadmapSummary } from "@/types/roadmap";
+import { newId } from "@/lib/uuid";
 
 /**
  * ローカルの保存先。**ここが主で、Supabase が従**（CLAUDE.md 5章）。
@@ -109,7 +110,7 @@ const dbHandlers: Parameters<typeof openDB<RoadmapDB>>[2] = {
           }
         }
 
-        // 段が無かった頃のものは、全部が1つの段に入っていたのと同じ。
+        // 棚が無かった頃のものは、全部が1つの棚に入っていたのと同じ。
         // 名前は空にする（勝手に名前を付けない）
         if (oldVersion >= 1 && oldVersion < 4) {
           const store = tx.objectStore("roadmaps");
@@ -119,7 +120,7 @@ const dbHandlers: Parameters<typeof openDB<RoadmapDB>>[2] = {
               (roadmap as unknown as { items?: Roadmap["stages"][number]["items"] }).items ?? [];
             await store.put({
               ...roadmap,
-              stages: [{ id: crypto.randomUUID(), name: "", items: legacy }],
+              stages: [{ id: newId(), name: "", items: legacy }],
             });
           }
         }

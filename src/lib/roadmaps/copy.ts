@@ -3,6 +3,7 @@ import "server-only";
 import { getServerClient } from "@/lib/supabase/server";
 
 import { newShareSlug } from "./slug";
+import { newId } from "@/lib/uuid";
 
 /**
  * 共有されたルートを、今このページを見ている人のものとして複製する。
@@ -89,13 +90,13 @@ export async function copyRoadmapForCurrentUser(slug: string): Promise<string | 
   }
 
   /**
-   * 段ごと作り直す。段のidは新しくするので、元id → 新id の対応を持っておかないと
-   * 参考書をどの段に入れればいいか分からなくなる。
+   * 棚ごと作り直す。棚のidは新しくするので、元id → 新id の対応を持っておかないと
+   * 参考書をどの棚に入れればいいか分からなくなる。
    */
   const stageIds = new Map<string, string>();
   if (sourceStages && sourceStages.length > 0) {
     const rows = sourceStages.map((stage) => {
-      const newStageId = crypto.randomUUID();
+      const newStageId = newId();
       stageIds.set(stage.id, newStageId);
       return {
         id: newStageId,

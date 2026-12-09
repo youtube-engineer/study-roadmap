@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import type { ReactNode } from "react";
 
 import { getSiteUrl } from "@/lib/site-url";
 import { displayTitle } from "@/lib/roadmaps/title";
@@ -100,7 +101,7 @@ export function ShareSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="このロードマップを共有する">
+    <Sheet open={open} onClose={onClose} title="共有">
       <div className="flex flex-col gap-4 overflow-y-auto px-4 pb-5 pt-1">
         <button
           type="button"
@@ -124,12 +125,10 @@ export function ShareSheet({
           </span>
           <span className="flex flex-col gap-0.5">
             <span className="text-[0.86rem] font-medium">
-              リンクを知っている人が見られる
+              リンクを公開する
             </span>
             <span className="text-[0.74rem] leading-relaxed text-ink-faint">
-              {isPublic
-                ? "公開中。相手は閲覧とコピーができ、あなたのロードマップは書き換えられない。"
-                : "今は自分だけが見られる状態。"}
+              {isPublic ? "リンクを知っている人が見られます" : "自分だけが見られます"}
             </span>
           </span>
         </button>
@@ -160,17 +159,36 @@ export function ShareSheet({
           </div>
 
           <div className="grid grid-cols-3 gap-2">
-            <ShareTarget label="X" onClick={shareToX} disabled={!isPublic} />
-            <ShareTarget label="LINE" onClick={shareToLine} disabled={!isPublic} />
+            {/*
+              **X と LINE はそれぞれの色で出す。** 墨の枠だけだと3つが同じ顔に並び、
+              どれが何かを文字で読むことになる。共有先の色は相手のもので、
+              画面の朱（経路と進捗）とは役割が混ざらない（Google ログインの色と同じ扱い）。
+            */}
             <ShareTarget
-              label="Instagram・その他"
+              label="X"
+              icon={<XLogo />}
+              onClick={shareToX}
+              disabled={!isPublic}
+              className="bg-[#0f1419] text-white hover:bg-black"
+            />
+            <ShareTarget
+              label="LINE"
+              icon={<LineLogo />}
+              onClick={shareToLine}
+              disabled={!isPublic}
+              className="bg-[#06c755] text-white hover:bg-[#05b34c]"
+            />
+            <ShareTarget
+              label="その他"
+              icon={<MoreIcon />}
               onClick={shareToDevice}
               disabled={!isPublic}
+              className="border border-rule-strong text-ink-soft hover:border-accent hover:bg-accent-soft hover:text-accent-strong"
             />
           </div>
 
           <div>
-            <div className="mb-1.5 text-[0.73rem] text-ink-faint">SNSに貼ったときの見え方</div>
+            <div className="mb-1.5 text-[0.73rem] text-ink-faint">SNSでの表示</div>
 
             {/*
               ★ **本物の画像を出す。**
@@ -199,7 +217,7 @@ export function ShareSheet({
                 />
               ) : (
                 <div className="grid aspect-[1200/630] w-full place-items-center bg-deep px-4 text-center text-[0.74rem] leading-relaxed text-ink-faint">
-                  公開すると、ここに実際に出る画像が表示されます
+                  公開すると表示されます
                 </div>
               )}
               <div className="flex min-w-0 flex-col gap-[0.12rem] border-t border-rule px-3 py-2.5">
@@ -220,7 +238,7 @@ export function ShareSheet({
             rel="noopener noreferrer"
             className="w-full rounded-[10px] border border-rule-strong px-4 py-2.5 text-center text-[0.85rem] text-ink-soft hover:border-accent hover:bg-accent-soft hover:text-accent-strong"
           >
-            相手に見えている画面を確かめる
+            公開ページを見る
           </a>
         </div>
       </div>
@@ -230,21 +248,57 @@ export function ShareSheet({
 
 function ShareTarget({
   label,
+  icon,
   onClick,
   disabled,
+  className,
 }: {
   label: string;
+  icon: ReactNode;
   onClick: () => void;
   disabled: boolean;
+  className: string;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="rounded-[9px] border border-rule-strong px-2 py-2.5 text-center text-[0.74rem] leading-tight text-ink-soft hover:border-accent hover:bg-accent-soft hover:text-accent-strong disabled:cursor-default disabled:opacity-50"
+      className={`flex items-center justify-center gap-1.5 rounded-[9px] px-2 py-2.5 text-[0.78rem] font-bold leading-tight transition-colors disabled:cursor-default disabled:opacity-40 ${className}`}
     >
+      {icon}
       {label}
     </button>
+  );
+}
+
+function XLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="currentColor">
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+    </svg>
+  );
+}
+
+function LineLogo() {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor">
+      <path d="M12 3C6.48 3 2 6.6 2 11.04c0 3.98 3.55 7.31 8.35 7.94.33.07.77.22.88.5.1.25.07.65.03.9l-.14.86c-.04.25-.2.99.87.54 1.07-.45 5.76-3.39 7.86-5.8C21.3 14.4 22 12.8 22 11.04 22 6.6 17.52 3 12 3z" />
+    </svg>
+  );
+}
+
+function MoreIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+      <path
+        d="M12 4v11M7.5 8.5L12 4l4.5 4.5M5 13v5a2 2 0 002 2h10a2 2 0 002-2v-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

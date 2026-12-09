@@ -1,6 +1,7 @@
 import type { Roadmap } from "@/types/roadmap";
 
 import { newShareSlug } from "./slug";
+import { newId } from "@/lib/uuid";
 
 /**
  * まっさらなロードマップ。
@@ -11,7 +12,7 @@ import { newShareSlug } from "./slug";
  */
 export function newRoadmap(): Roadmap {
   return {
-    id: crypto.randomUUID(),
+    id: newId(),
     // 空で始める。見出しに「無題のルート」が薄く出るので、白紙には見えない
     title: "",
     // 目標も空で始める。旗には GOAL とだけ出て、押せば書ける
@@ -20,8 +21,8 @@ export function newRoadmap(): Roadmap {
     isPublic: false,
     shareSlug: newShareSlug(),
     tags: [],
-    // 段は最初から1つ置く。空の棚があることで「ここに置く」が見える（8章）
-    stages: [{ id: crypto.randomUUID(), name: "", items: [] }],
+    // 棚は最初から1つ置く。空の棚があることで「ここに置く」が見える（8章）
+    stages: [{ id: newId(), name: "", items: [] }],
     authorName: null,
     copiedFrom: null,
     createdAt: new Date().toISOString(),

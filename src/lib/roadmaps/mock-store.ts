@@ -1,4 +1,5 @@
 import type { Roadmap } from "@/types/roadmap";
+import { newId } from "@/lib/uuid";
 
 /**
  * 仮のロードマップ。Supabase + IndexedDB に差し替わるまでの繋ぎ。
@@ -131,12 +132,12 @@ export async function copyRoadmap(slug: string): Promise<Roadmap | null> {
   if (!source) return null;
 
   own = {
-    id: crypto.randomUUID(),
+    id: newId(),
     title: source.title,
     goal: source.goal,
     isPinned: false,
     isPublic: false,
-    shareSlug: crypto.randomUUID().slice(0, 6),
+    shareSlug: newId().slice(0, 6),
     tags: [...source.tags],
     authorName: null,
     createdAt: new Date().toISOString(),
@@ -149,10 +150,10 @@ export async function copyRoadmap(slug: string): Promise<Roadmap | null> {
     },
     stages: source.stages.map((stage) => ({
       ...stage,
-      id: crypto.randomUUID(),
+      id: newId(),
       items: stage.items.map((item) => ({
         ...item,
-        id: crypto.randomUUID(),
+        id: newId(),
         isDone: false,
       })),
     })),

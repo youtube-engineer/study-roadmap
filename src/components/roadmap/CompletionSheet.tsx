@@ -41,7 +41,7 @@ export function CompletionSheet({ open, onClose, count, onShare, next }: Props) 
   }, [open]);
 
   return (
-    <Sheet open={open} onClose={onClose} title="走りきった">
+    <Sheet open={open} onClose={onClose} title="完走">
       <div className="flex flex-col gap-3 px-4 pb-6 pt-2">
         <div className="flex justify-center">
           <span className="grid h-[42px] w-[42px] place-items-center rounded-full bg-thread text-white shadow-[0_0_0_8px_var(--thread-soft)]">
@@ -50,12 +50,7 @@ export function CompletionSheet({ open, onClose, count, onShare, next }: Props) 
         </div>
 
         <p className="text-center text-[1.35rem] font-bold leading-[1.35] tracking-[-0.01em] text-ink-title">
-          {count}冊、走りきった
-        </p>
-        <p className="text-center text-[0.84rem] leading-[1.85] text-ink-soft">
-          最後まで通したロードマップは、
-          <br />
-          同じところを目指す人の役に立つ。
+          {count}冊すべて終了
         </p>
 
         <button
@@ -66,7 +61,7 @@ export function CompletionSheet({ open, onClose, count, onShare, next }: Props) 
           }}
           className="mt-1 w-full rounded-xl bg-accent px-4 py-3.5 text-[0.98rem] font-bold text-accent-ink hover:bg-accent-strong"
         >
-          このロードマップを共有する
+          共有する
         </button>
 
         {!signedIn && (
@@ -92,7 +87,7 @@ export function CompletionSheet({ open, onClose, count, onShare, next }: Props) 
           onClick={onClose}
           className="w-full py-1 text-center text-[0.78rem] text-ink-faint hover:text-ink-soft"
         >
-          あとで
+          閉じる
         </button>
       </div>
     </Sheet>

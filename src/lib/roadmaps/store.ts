@@ -12,6 +12,7 @@ import {
   getRoadmapBySlug as mockBySlug,
 } from "./mock-store";
 import { newShareSlug } from "./slug";
+import { newId } from "@/lib/uuid";
 
 /**
  * ロードマップの読み取り。
@@ -118,7 +119,7 @@ export function placeholderRoadmap(id: string): Roadmap {
     isPublic: false,
     shareSlug: newShareSlug(),
     tags: [],
-    stages: [{ id: crypto.randomUUID(), name: "", items: [] }],
+    stages: [{ id: newId(), name: "", items: [] }],
     authorName: null,
     copiedFrom: null,
     createdAt: new Date().toISOString(),
@@ -126,16 +127,16 @@ export function placeholderRoadmap(id: string): Roadmap {
 }
 
 /**
- * 段と、その中の参考書と、表示に要る書誌データ。
+ * 棚と、その中の参考書と、表示に要る書誌データ。
  *
- * 段が1つも無ければ空の段を1つ返す。棚が無いと「ここに置く」が見えない（8章）。
+ * 棚が1つも無ければ空の棚を1つ返す。棚が無いと「ここに置く」が見えない（8章）。
  */
 async function loadStagesAndBooks(
   roadmapId: string,
 ): Promise<{ stages: RoadmapStage[]; books: Book[] }> {
   const supabase = await getServerClient();
   const empty = {
-    stages: [{ id: crypto.randomUUID(), name: "", items: [] }],
+    stages: [{ id: newId(), name: "", items: [] }],
     books: [],
   };
   if (!supabase) return empty;
