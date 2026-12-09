@@ -344,15 +344,15 @@ export function Shelf({
 
         {/*
           横に送る矢印。**端に着いたら出さない**（押せないボタンを置かない）。
-          板を載せると木の上で浮くので、側板の影を濃くしてそこに白い矢印を置く。
-          「奥へ続いている」の影と同じものに見えるので、棚の一部として読める。
+          薄い白を端から溶かして敷き、濃い矢印を載せる。板にすると木の上で浮く。
+          押せる幅は44px（指で取れる最小限）。見た目は端から薄れるので、広くても本を隠しきらない。
         */}
         {edge.left && (
           <button
             type="button"
             onClick={() => slide(-1)}
             aria-label="左へ送る"
-            className="absolute left-0 top-[11px] bottom-[14px] z-[3] grid w-8 justify-items-start pl-1 bg-gradient-to-r from-black/45 via-black/20 to-transparent place-items-center text-white/65 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition-colors hover:text-white active:text-white"
+            className="absolute left-0 top-[11px] bottom-[14px] z-[3] grid w-11 justify-items-start pl-1.5 bg-gradient-to-r from-white/60 via-white/30 to-transparent place-items-center text-ink/70 transition-colors hover:text-ink active:text-ink"
           >
             <ArrowIcon direction="left" />
           </button>
@@ -362,7 +362,7 @@ export function Shelf({
             type="button"
             onClick={() => slide(1)}
             aria-label="右へ送る"
-            className="absolute right-0 top-[11px] bottom-[14px] z-[3] grid w-8 justify-items-end pr-1 bg-gradient-to-l from-black/45 via-black/20 to-transparent place-items-center text-white/65 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)] transition-colors hover:text-white active:text-white"
+            className="absolute right-0 top-[11px] bottom-[14px] z-[3] grid w-11 justify-items-end pr-1.5 bg-gradient-to-l from-white/60 via-white/30 to-transparent place-items-center text-ink/70 transition-colors hover:text-ink active:text-ink"
           >
             <ArrowIcon direction="right" />
           </button>
