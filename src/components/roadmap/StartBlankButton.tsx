@@ -13,7 +13,13 @@ import { newRoadmap } from "@/lib/roadmaps/create";
  * 最初の1冊を置いた時点で初めて roadmaps の行ができる（CLAUDE.md 5章）。
  * 何も置かずに離脱した人のぶんまで匿名ユーザーを作らないため。
  */
-export function StartBlankButton({ className }: { className?: string }) {
+export function StartBlankButton({
+  className,
+  label = "まっさらから作る",
+}: {
+  className?: string;
+  label?: string;
+}) {
   const router = useRouter();
   const [going, setGoing] = useState(false);
 
@@ -32,7 +38,7 @@ export function StartBlankButton({ className }: { className?: string }) {
    */
   return (
     <button type="button" onClick={start} disabled={going} className={className}>
-      {going ? "ひらいています…" : "まっさらから作る"}
+      {going ? "ひらいています…" : label}
     </button>
   );
 }

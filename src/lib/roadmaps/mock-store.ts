@@ -170,3 +170,8 @@ export async function copyRoadmap(slug: string): Promise<Roadmap | null> {
 export async function getRoadmapBySlug(slug: string): Promise<Roadmap | null> {
   return ALL.find((r) => r.shareSlug === slug && r.isPublic) ?? null;
 }
+
+/** 公開中のもの。sitemap とトップの例に使う */
+export async function listPublicRoadmaps(): Promise<Roadmap[]> {
+  return ALL.filter((r) => r.isPublic);
+}

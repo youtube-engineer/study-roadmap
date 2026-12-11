@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
+import { ConfirmDeleteDialog, DeleteButton } from "@/components/ui/ConfirmDelete";
 import { CheckIcon } from "@/components/ui/icons";
 
 import {
@@ -112,7 +113,7 @@ export function RoadmapDrawer({ serverSummaries, currentId }: Props) {
   );
 
   const [confirming, setConfirming] = useState<RoadmapSummary | null>(null);
-  /** 削除の最終確認。ロードマップは中の参考書ごと消えるので一段挟む */
+  /** 削除の確認のポップアップを出しているか */
   const [confirmedOnce, setConfirmedOnce] = useState(false);
   const [undoable, setUndoable] = useState<{
     summary: RoadmapSummary;
@@ -403,12 +404,6 @@ export function RoadmapDrawer({ serverSummaries, currentId }: Props) {
               </div>
             </div>
 
-            {confirming.isPublic && !confirming.isPinned && (
-              <p className="text-[0.82rem] leading-[1.75] text-ink-faint">
-                公開中です。削除すると共有リンクも開けなくなります。
-              </p>
-            )}
-
             {/*
               ★ **固定は削除の手前に置く。**
 
@@ -430,40 +425,26 @@ export function RoadmapDrawer({ serverSummaries, currentId }: Props) {
               </p>
             ) : (
             <>
-            {/*
-              **朱は最後の1つだけ。** 入口・確認の箱・ボタンと三重に朱を重ねると
-              画面が赤くなるだけで、どれが最後の一手なのか読み取れない。
-              入口は静かに（墨の枠）、**危ないのは押す直前だけ朱で言う。**
-              朱は経路と進捗の色（規則2）なので、面で使うのはここに絞る。
-            */}
-            {confirmedOnce ? (
-              <>
-                <p className="text-[0.84rem] text-ink-soft">本当に消しますか？</p>
-                <button type="button" onClick={() => remove(confirming)} className="w-full rounded-[10px] bg-thread px-4 py-3 text-[0.88rem] font-bold text-white transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-thread">
-                  消す
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirmedOnce(false)}
-                  className="w-full py-1.5 text-[0.82rem] text-ink-soft underline underline-offset-[3px] hover:text-ink"
-                >
-                  やめる
-                </button>
-              </>
-            ) : (
-              <>
-                <button type="button" onClick={() => setConfirmedOnce(true)} className="w-full rounded-[10px] border border-rule-strong px-4 py-3 text-[0.88rem] text-ink-soft transition-colors hover:border-thread hover:text-thread focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-thread">
-                  削除する
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setConfirming(null)}
-                  className="w-full py-1.5 text-[0.82rem] text-ink-soft underline underline-offset-[3px] hover:text-ink"
-                >
-                  やめる
-                </button>
-              </>
-            )}
+            <DeleteButton onClick={() => setConfirmedOnce(true)}>削除する</DeleteButton>
+            <ConfirmDeleteDialog
+              open={confirmedOnce}
+              title="このロードマップを削除しますか？"
+              message={
+                <>
+                  「{displayTitle(confirming.title)}」と中の参考書{confirming.totalCount}冊が消えます。
+                  {confirming.isPublic && <><br />共有リンクも開けなくなります。</>}
+                </>
+              }
+              onCancel={() => setConfirmedOnce(false)}
+              onConfirm={() => remove(confirming)}
+            />
+            <button
+              type="button"
+              onClick={() => setConfirming(null)}
+              className="w-full py-1.5 text-[0.82rem] text-ink-soft underline underline-offset-[3px] hover:text-ink"
+            >
+              やめる
+            </button>
             </>
             )}
           </div>

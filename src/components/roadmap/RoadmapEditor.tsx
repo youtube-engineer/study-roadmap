@@ -6,6 +6,8 @@ import type { ComponentType, FocusEvent, KeyboardEvent } from "react";
 
 import { LoginButton } from "@/components/auth/LoginButton";
 import { DetailSheet } from "@/components/sheets/DetailSheet";
+import { markReturning } from "@/lib/returning";
+import { ConfirmDeleteDialog, DeleteButton } from "@/components/ui/ConfirmDelete";
 import { SearchSheet } from "@/components/sheets/SearchSheet";
 import { ShareSheet } from "@/components/sheets/ShareSheet";
 import { Sheet } from "@/components/sheets/Sheet";
@@ -115,6 +117,9 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
    * 差し替える（CLAUDE.md 10章）。届くまでは並べ替えできない棚を出しておく。
    */
   const [List, setList] = useState<ComponentType<RoadmapListProps>>(() => StaticRoadmap);
+  // 編集画面を開いた人は「使ったことがある人」。次から `/` で紹介を出さない
+  useEffect(markReturning, []);
+
   useEffect(() => {
     let alive = true;
     import("./SortableRoadmap").then((mod) => {
@@ -962,42 +967,23 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
 
             {doc.stages.length > 1 ? (
               <>
-                {stageMenu.items.length > 0 && (
-                  <p className="text-[0.82rem] leading-relaxed text-ink-faint">
-                    中の{stageMenu.items.length}冊も消えます。
-                  </p>
-                )}
-                {/* 朱は最後の1つだけ（ドロワーの削除と同じ考え） */}
-                {confirmingStageId === stageMenu.id ? (
-                  <>
-                    <p className="text-[0.84rem] text-ink-soft">本当に消しますか？</p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setConfirmingStageId(null);
-                        removeStage(stageMenu.id);
-                      }}
-                      className="w-full rounded-[10px] bg-thread px-4 py-3 text-[0.88rem] font-bold text-white transition-[filter] hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-thread"
-                    >
-                      消す
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmingStageId(null)}
-                      className="w-full py-1.5 text-[0.82rem] text-ink-soft underline underline-offset-[3px] hover:text-ink"
-                    >
-                      やめる
-                    </button>
-                  </>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingStageId(stageMenu.id)}
-                    className="w-full rounded-[10px] border border-rule-strong px-4 py-3 text-[0.88rem] text-ink-soft transition-colors hover:border-thread hover:text-thread focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-thread"
-                  >
-                    この棚を消す
-                  </button>
-                )}
+                <DeleteButton onClick={() => setConfirmingStageId(stageMenu.id)}>
+                  この棚を削除
+                </DeleteButton>
+                <ConfirmDeleteDialog
+                  open={confirmingStageId === stageMenu.id}
+                  title="この棚を削除しますか？"
+                  message={
+                    stageMenu.items.length > 0
+                      ? `中の参考書${stageMenu.items.length}冊も一緒に消えます。`
+                      : undefined
+                  }
+                  onCancel={() => setConfirmingStageId(null)}
+                  onConfirm={() => {
+                    setConfirmingStageId(null);
+                    removeStage(stageMenu.id);
+                  }}
+                />
               </>
             ) : (
               <p className="text-[0.82rem] leading-relaxed text-ink-faint">

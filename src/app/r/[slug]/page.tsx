@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { SharedStage } from "@/components/roadmap/SharedStage";
@@ -6,7 +7,8 @@ import { RakutenCredit } from "@/components/sheets/RakutenCredit";
 import { CopyRoadmapButton } from "@/components/roadmap/CopyRoadmapButton";
 import { StartBlankButton } from "@/components/roadmap/StartBlankButton";
 import { FlagIcon } from "@/components/ui/icons";
-import { loadSharedRoadmap } from "@/lib/roadmaps/store";
+import { loadSharedRoadmap, type LoadedRoadmap } from "@/lib/roadmaps/store";
+import { getSiteUrl } from "@/lib/site-url";
 import { allItems } from "@/types/roadmap";
 import { displayTitle } from "@/lib/roadmaps/title";
 
@@ -20,27 +22,86 @@ type Props = { params: Promise<{ slug: string }> };
  * dnd-kit はこのページに載らない。参考書を押したときのシートだけは載せる
  * ——メモを読む道が無いと、他人のロードマップを見る意味が薄いため。
  */
+/** 検索結果の説明文はおよそこの長さで切られる */
+const DESCRIPTION_MAX = 150;
+
+/**
+ * ★ **検索に出る文言には、目標と書名を入れる。**
+ *
+ * 以前は「英語｜参考書ロードマップ」「参考書12冊のロードマップ。」だけで、
+ * 何のロードマップなのかが検索結果から読めなかった。タイトルは分野名に
+ * なりやすい（6章「goal を title と別に持つ」）ので、目標を足す。
+ * 説明文には棚と書名を順番どおりに並べる——**書名で検索した人に当たる。**
+ */
+function describe(loaded: LoadedRoadmap): { title: string; description: string } {
+  const { roadmap, books } = loaded;
+  const bookMap = new Map(books.map((b) => [b.id, b]));
+  const count = allItems(roadmap).length;
+  const name = displayTitle(roadmap.title);
+  const goal = roadmap.goal.trim();
+
+  const title = goal ? `${name}｜${goal}（参考書${count}冊）` : `${name}（参考書${count}冊）`;
+
+  const lead = `${goal ? `${goal}までに` : ""}使う参考書${count}冊を、やる順に並べたロードマップ。`;
+  const body = roadmap.stages
+    .map((stage) => {
+      const titles = stage.items.map((i) => bookMap.get(i.bookId)?.title).filter(Boolean);
+      if (titles.length === 0) return null;
+      return stage.name ? `${stage.name}: ${titles.join("、")}` : titles.join("、");
+    })
+    .filter(Boolean)
+    .join(" → ");
+  const full = lead + body;
+  const description = full.length > DESCRIPTION_MAX ? `${full.slice(0, DESCRIPTION_MAX - 1)}…` : full;
+
+  return { title, description };
+}
+
+/**
+ * 構造化データ。**順番のある本のリスト**として渡す（schema.org の ItemList）。
+ * 検索エンジンが「本を順に並べたページ」だと読み取れる。
+ */
+function jsonLd(loaded: LoadedRoadmap, url: string, description: string) {
+  const { roadmap, books } = loaded;
+  const bookMap = new Map(books.map((b) => [b.id, b]));
+  const items = allItems(roadmap)
+    .map((i) => bookMap.get(i.bookId))
+    .filter((b): b is NonNullable<typeof b> => Boolean(b));
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: displayTitle(roadmap.title),
+    description,
+    url,
+    itemListOrder: "https://schema.org/ItemListOrderAscending",
+    numberOfItems: items.length,
+    itemListElement: items.map((b, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: {
+        "@type": "Book",
+        name: b.title,
+        ...(b.author ? { author: { "@type": "Person", name: b.author } } : {}),
+        ...(b.isbn ? { isbn: b.isbn } : {}),
+      },
+    })),
+  };
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const loaded = await loadSharedRoadmap(slug);
   if (!loaded) return { title: "見つかりませんでした" };
-  const { roadmap } = loaded;
-
-  const by = roadmap.authorName ? `${roadmap.authorName}さんの` : "";
-  const description = `${by}参考書${allItems(roadmap).length}冊のロードマップ。`;
-  const title = displayTitle(roadmap.title);
+  const { title, description } = describe(loaded);
+  const url = `/r/${loaded.roadmap.shareSlug}`;
 
   return {
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      type: "article",
-      url: `/r/${roadmap.shareSlug}`,
-    },
+    openGraph: { title, description, type: "article", url },
     twitter: { card: "summary_large_image", title, description },
-    alternates: { canonical: `/r/${roadmap.shareSlug}` },
+    alternates: { canonical: url },
   };
 }
 
@@ -53,8 +114,19 @@ export default async function SharedRoadmapPage({ params }: Props) {
   const bookMap = Object.fromEntries(books.map((b) => [b.id, b]));
   const count = allItems(roadmap).length;
 
+  const ld = jsonLd(
+    loaded,
+    `${getSiteUrl()}/r/${roadmap.shareSlug}`,
+    describe(loaded).description,
+  );
+
   return (
     <div className="flex min-h-dvh flex-col">
+      <script
+        type="application/ld+json"
+        // `<` を逃がす。書名や目標に `</script>` が入っていても抜け出させない
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, "\\u003c") }}
+      />
       <header className="flex items-center gap-1.5 border-b border-rule px-4 pb-2.5 pt-3">
         {/* 他人のページなので、どこのサービスかが分かるようにする */}
         {/*
@@ -62,9 +134,17 @@ export default async function SharedRoadmapPage({ params }: Props) {
           （角ゴ）と揃わず、同じ画面に見えない。名乗る役目は変わらないので
           大きさと字間で出す（CLAUDE.md 8章 規則3）。
         */}
-        <span className="text-[0.92rem] font-bold tracking-[0.08em] text-ink-title">
+        {/*
+          ★ **押すと入口へ。** 使っている人は最後のロードマップへ、
+          初めての人は紹介へ送られる（`app/page.tsx`）。共有リンクから来た本人が
+          自分の画面へ戻る道がここしか無かった。
+        */}
+        <Link
+          href="/"
+          className="text-[0.92rem] font-bold tracking-[0.08em] text-ink-title hover:opacity-75"
+        >
           参考書ロードマップ
-        </span>
+        </Link>
         <span className="flex-1" />
         <span className="rounded-full border border-rule px-2.5 py-[0.14em] text-[0.7rem] text-ink-faint">
           閲覧のみ

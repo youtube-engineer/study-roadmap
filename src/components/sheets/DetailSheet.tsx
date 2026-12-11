@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { BookCover } from "@/components/ui/BookCover";
+import { ConfirmDeleteDialog, DeleteButton } from "@/components/ui/ConfirmDelete";
 import { CheckIcon } from "@/components/ui/icons";
 import type { Book, RoadmapItem } from "@/types/roadmap";
 
@@ -39,6 +40,8 @@ export function DetailSheet({
   readOnly = false,
 }: Props) {
   const [note, setNote] = useState(item?.note ?? "");
+  /** 「ロードマップから外す」の確認を出しているか */
+  const [confirmingRemove, setConfirmingRemove] = useState(false);
   /**
    * **周回の目標は画面から外した。** 「何周やるか」を最初に決めさせても、
    * 実際に使うのは数字の記録ではなく順番とメモだった。
@@ -215,16 +218,21 @@ export function DetailSheet({
             </button>
           ) : (
           <div className="mt-4 flex items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
+            <DeleteButton fullWidth={false} onClick={() => setConfirmingRemove(true)}>
+              ロードマップから外す
+            </DeleteButton>
+            <ConfirmDeleteDialog
+              open={confirmingRemove}
+              title="ロードマップから外しますか？"
+              message={`「${book.title}」を棚から外します。`}
+              confirmLabel="外す"
+              onCancel={() => setConfirmingRemove(false)}
+              onConfirm={() => {
+                setConfirmingRemove(false);
                 onRemove?.(item.id);
                 onClose();
               }}
-              className="rounded-[9px] border border-rule-strong px-3 py-2 text-[0.82rem] text-ink-soft hover:border-thread hover:text-thread"
-            >
-              ロードマップから外す
-            </button>
+            />
           </div>
           )}
         </div>

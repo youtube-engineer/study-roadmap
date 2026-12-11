@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
+
 import { RoadmapEditor } from "@/components/roadmap/RoadmapEditor";
 import { loadOwnSummaries, loadRoadmap } from "@/lib/roadmaps/store";
 
 type Props = { params: Promise<{ id: string }> };
+
+/** 編集画面は本人のもの。検索に載せるのは共有ページ（`/r/…`）だけ */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 /**
  * 編集画面。

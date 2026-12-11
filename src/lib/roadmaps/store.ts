@@ -10,6 +10,7 @@ import type { Book, Roadmap, RoadmapStage, RoadmapSummary } from "@/types/roadma
 import {
   getOwnRoadmap as mockOwnRoadmap,
   getRoadmapBySlug as mockBySlug,
+  listPublicRoadmaps as mockListPublic,
 } from "./mock-store";
 import { newShareSlug } from "./slug";
 import { newId } from "@/lib/uuid";
@@ -332,4 +333,77 @@ export async function loadSharedRoadmap(slug: string): Promise<LoadedRoadmap | n
   const { stages, books } = await loadStagesAndBooks(row.id);
   const copiedFromSlug = await resolveCopiedFromSlug(supabase, row.copied_from_id);
   return { roadmap: toRoadmap(row, stages, copiedFromSlug), books, source: "stored" };
+}
+
+/** 公開されているロードマップの見出しだけ。sitemap とトップの例に使う */
+export type PublicRoadmapEntry = {
+  shareSlug: string;
+  title: string;
+  goal: string;
+  totalCount: number;
+  createdAt: string;
+};
+
+/**
+ * 公開中のロードマップ。新しい順。
+ *
+ * `is_public` で絞るのは**権限の判定ではなく選択。** RLS は「本人の行」も
+ * 見せるので、ログイン中に呼ぶと自分の非公開ぶんまで返ってくる。
+ * sitemap やトップに載せてよいのは公開しているものだけ。
+ *
+ * `minBooks` は中身の無いものを外すため。空のロードマップは検索に出しても
+ * 読む人の役に立たない（薄いページは評価を下げる）。
+ */
+export async function listPublicRoadmaps({
+  limit,
+  minBooks = 1,
+}: {
+  limit: number;
+  minBooks?: number;
+}): Promise<PublicRoadmapEntry[]> {
+  if (!isSupabaseConfigured()) {
+    return (await mockListPublic())
+      .map((r) => ({
+        shareSlug: r.shareSlug,
+        title: r.title,
+        goal: r.goal,
+        totalCount: allItems(r).length,
+        createdAt: r.createdAt,
+      }))
+      .filter((r) => r.totalCount >= minBooks)
+      .slice(0, limit);
+  }
+
+  const supabase = await getServerClient();
+  if (!supabase) return [];
+
+  const { data: rows } = await supabase
+    .from("roadmaps")
+    .select("id, title, goal, share_slug, created_at")
+    .eq("is_public", true)
+    .order("created_at", { ascending: false })
+    // 冊数で落とす分を見込んで多めに引く
+    .limit(limit * 2);
+  if (!rows || rows.length === 0) return [];
+
+  const { data: itemRows } = await supabase
+    .from("roadmap_items")
+    .select("roadmap_id")
+    .in(
+      "roadmap_id",
+      rows.map((r) => r.id),
+    );
+  const counts = new Map<string, number>();
+  for (const i of itemRows ?? []) counts.set(i.roadmap_id, (counts.get(i.roadmap_id) ?? 0) + 1);
+
+  return rows
+    .map((row) => ({
+      shareSlug: row.share_slug,
+      title: row.title,
+      goal: row.goal ?? "",
+      totalCount: counts.get(row.id) ?? 0,
+      createdAt: row.created_at,
+    }))
+    .filter((r) => r.totalCount >= minBooks)
+    .slice(0, limit);
 }
