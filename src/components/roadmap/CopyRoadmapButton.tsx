@@ -23,15 +23,20 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="flex w-full items-center justify-center gap-2 rounded-[10px] bg-accent px-4 py-3 text-[0.95rem] font-medium text-accent-ink transition-opacity hover:bg-accent-strong disabled:opacity-70"
+      className="inline-flex items-center gap-2 rounded-[9px] border border-rule-strong bg-raised px-4 py-2.5 text-[0.88rem] font-medium text-ink-title transition-colors hover:bg-sunk disabled:opacity-70"
     >
-      {pending && (
+      {pending ? (
         <span
           aria-hidden
-          className="h-4 w-4 animate-spin rounded-full border-2 border-accent-ink/30 border-t-accent-ink"
+          className="h-[15px] w-[15px] animate-spin rounded-full border-2 border-ink-title/25 border-t-ink-title"
         />
+      ) : (
+        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+          <rect x="8.5" y="8.5" width="11" height="11" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
+          <path d="M15.5 5.5v-.5a1.5 1.5 0 00-1.5-1.5H5A1.5 1.5 0 003.5 5v9A1.5 1.5 0 005 15.5h.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+        </svg>
       )}
-      {pending ? "コピーしています…" : "このロードマップをコピーして使う"}
+      {pending ? "コピーしています…" : "コピーして使う"}
     </button>
   );
 }

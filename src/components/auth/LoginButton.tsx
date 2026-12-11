@@ -6,6 +6,7 @@ import { Sheet } from "@/components/sheets/Sheet";
 import { Toast } from "@/components/ui/Toast";
 import { PersonIcon } from "@/components/ui/icons";
 import { listLocal } from "@/lib/db/local";
+import { START_LOGIN_EVENT } from "@/lib/login-intent";
 import {
   getSessionState,
   onAuthChange,
@@ -82,6 +83,8 @@ export function LoginButton({ next }: Props) {
   const [conflict, setConflict] = useState(false);
   const [localCount, setLocalCount] = useState(0);
   const [account, setAccount] = useState(false);
+  /** ログインの前に、何が良くなるのかを見せるシート */
+  const [intro, setIntro] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -273,6 +276,13 @@ export function LoginButton({ next }: Props) {
     window.location.replace("/");
   }, []);
 
+  // 見出しの外（最初の1冊のお知らせ）から頼まれたら、同じ手順でログインする
+  useEffect(() => {
+    const onRequest = () => void login();
+    window.addEventListener(START_LOGIN_EVENT, onRequest);
+    return () => window.removeEventListener(START_LOGIN_EVENT, onRequest);
+  }, [login]);
+
   const loggedIn = Boolean(state?.signedIn && !state.anonymous);
   const initial = state?.email?.trim()?.[0]?.toUpperCase() ?? null;
 
@@ -302,12 +312,49 @@ export function LoginButton({ next }: Props) {
       ) : (
         <button
           type="button"
-          onClick={login}
+          onClick={() => setIntro(true)}
           className="flex-none rounded-full border border-rule-strong px-3 py-1 text-[0.75rem] text-ink-soft hover:border-ink-faint hover:bg-sunk hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           ログイン
         </button>
       )}
+
+      {/*
+        ★ **ログインの良さは、押す直前に言う。**
+        以前は押すとそのまま Google へ飛んでいた。ログインしなくても使える作り
+        （5章）なので、**何のためにログインするのかが画面のどこにも無かった。**
+        ログインは「機能を開ける鍵」ではなく「消えないようにする手段」（8章）なので、
+        そのとおりに書く。作成者名はまだ出せないので書かない（14章）。
+      */}
+      <Sheet open={intro} onClose={() => setIntro(false)} title="ログイン">
+        <div className="flex flex-col gap-4 px-4 pb-5 pt-1">
+          <ul className="flex flex-col gap-3 text-[0.87rem] leading-[1.7] text-ink-soft">
+            <li>
+              <span className="block font-bold text-ink-title">消えなくなる</span>
+              今はこのブラウザにだけ保存されています。履歴やデータを消しても、ロードマップが残ります。
+            </li>
+            <li>
+              <span className="block font-bold text-ink-title">別の端末でも開ける</span>
+              スマホで作ったものを、パソコンからも続けられます。
+            </li>
+            <li>
+              <span className="block font-bold text-ink-title">今あるものはそのまま</span>
+              作ってあるロードマップは、ログインしたアカウントに引き継がれます。
+            </li>
+          </ul>
+
+          <button
+            type="button"
+            onClick={() => {
+              setIntro(false);
+              void login();
+            }}
+            className="w-full rounded-[10px] border border-rule-strong bg-raised px-4 py-3 text-[0.92rem] font-medium text-ink-title transition-colors hover:bg-sunk"
+          >
+            Googleでログイン
+          </button>
+        </div>
+      </Sheet>
 
       <Sheet open={account} onClose={() => setAccount(false)} title="アカウント">
         <div className="flex flex-col gap-4 px-4 pb-5 pt-1">

@@ -41,7 +41,10 @@ export function Landing({
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="flex items-center gap-1.5 border-b border-rule px-4 pb-2.5 pt-3">
+      <header className="flex items-center gap-2 border-b border-rule px-4 pb-2.5 pt-3">
+        {/* タブのアイコンと同じもの。名乗る場所なので、入口ではここにも出す */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- 小さな SVG。最適化は要らない */}
+        <img src="/icon.svg" alt="" width={22} height={22} className="h-[22px] w-[22px] rounded-[5px]" />
         <span className="text-[0.92rem] font-bold tracking-[0.08em] text-ink-title">
           参考書ロードマップ
         </span>
@@ -49,19 +52,28 @@ export function Landing({
 
       <div className="px-4 pb-2 pt-6">
         <h1 className="text-[1.6rem] font-semibold leading-[1.35] tracking-[-0.005em] text-ink-title md:text-[1.9rem]">
-          参考書を、やる順に。
+          参考書を、やる順に並べる。
         </h1>
+        {/*
+          何をする場所かを、やる操作の言葉で書く（検索して、入れて、並べる）。
+          「残しておける」「見せられる」のような効能だけだと、何をするのか浮かばない
+        */}
         <p className="mt-2.5 text-[0.9rem] leading-[1.85] text-ink-soft">
-          どの参考書をどの順番で進めるか、棚に並べて残しておけます。
-          リンクを送れば、そのまま人にも見せられます。
+          参考書を検索して棚に入れ、やる順に並べるだけ。1冊ごとにメモも残せます。
+          <br />
+          できたロードマップは、リンクで友だちや先生に見せられます。
         </p>
 
-        <div className="mt-5">
+        {/*
+          幅いっぱいにしない。パソコンの広い器だと、端から端までの長い帯になって
+          ボタンに見えなかった。共有ページの「コピーして使う」と同じく中身ぶんの幅
+        */}
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-x-3 gap-y-2">
+          <span className="text-[0.75rem] text-ink-faint">ログイン不要・無料</span>
           <StartBlankButton
             label="ロードマップを作る"
-            className="flex w-full items-center justify-center rounded-[10px] bg-accent px-4 py-3 text-[0.95rem] font-medium text-accent-ink transition-opacity hover:bg-accent-strong disabled:opacity-70"
+            className="inline-flex items-center rounded-[9px] border border-rule-strong bg-raised px-5 py-2.5 text-[0.92rem] font-medium text-ink-title transition-colors hover:bg-sunk disabled:opacity-70"
           />
-          <p className="mt-2 text-center text-[0.73rem] text-ink-faint">ログイン不要・無料</p>
         </div>
       </div>
 

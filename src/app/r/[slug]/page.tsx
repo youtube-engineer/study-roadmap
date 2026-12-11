@@ -219,17 +219,26 @@ export default async function SharedRoadmapPage({ params }: Props) {
         </section>
       </div>
 
-      <div className="mx-4 mb-6 rounded-[14px] bg-deep px-4 py-5 text-center">
-        <p className="mb-3.5 text-[0.87rem] leading-[1.75] text-ink-soft">
-          コピーすると、自分用に編集できます。
+      {/*
+        ★ **箱に入れない。** 以前は灰色の箱に、中央揃えの説明・幅いっぱいのボタン・
+        下線のリンク・「ログイン不要」を縦に積んでいた。フォームの見本のようで、
+        棚と紐の画面から浮いていた（「初心者みたい」と言われた）。
+
+        見出し・一行の説明・ボタンを並べるだけにする。**中央に置く**——読み終えた
+        ところに来る締めなので、左端だと棚の続きの1行に見えて終わりが分からない。
+        区切りは細い線1本。ボタンは幅いっぱいにしない——中身ぶんで足りるし、
+        幅いっぱいの塊は圧が強い。
+      */}
+      <section className="mx-4 mb-8 mt-2 border-t border-rule pt-6 text-center">
+        <h2 className="text-[0.95rem] font-bold text-ink-title">このロードマップを使う</h2>
+        <p className="mt-1 text-[0.8rem] leading-relaxed text-ink-faint">
+          コピーすると、自分用に並べ替えたりメモを足したりできます。ログイン不要。
         </p>
-
-        <CopyRoadmapButton slug={roadmap.shareSlug} />
-
-        <StartBlankButton className="mt-2 w-full py-2 text-[0.82rem] text-ink-soft underline underline-offset-[3px] hover:text-ink" />
-
-        <p className="mt-2 text-[0.73rem] text-ink-faint">ログイン不要</p>
-      </div>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <CopyRoadmapButton slug={roadmap.shareSlug} />
+          <StartBlankButton className="text-[0.82rem] text-ink-soft underline underline-offset-[3px] hover:text-ink disabled:opacity-70" />
+        </div>
+      </section>
 
       {/*
         ★ **コピー元は下に置く。**

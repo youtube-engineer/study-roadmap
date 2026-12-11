@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import type { ComponentType, FocusEvent, KeyboardEvent } from "react";
 
 import { LoginButton } from "@/components/auth/LoginButton";
+import { LoginNudge } from "@/components/auth/LoginNudge";
+import { markNudgeShown, nudgeShown } from "@/lib/login-intent";
+import { getSessionState } from "@/lib/supabase/auth";
 import { DetailSheet } from "@/components/sheets/DetailSheet";
 import { markReturning } from "@/lib/returning";
 import { ConfirmDeleteDialog, DeleteButton } from "@/components/ui/ConfirmDelete";
@@ -119,6 +122,11 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
   const [List, setList] = useState<ComponentType<RoadmapListProps>>(() => StaticRoadmap);
   // 編集画面を開いた人は「使ったことがある人」。次から `/` で紹介を出さない
   useEffect(markReturning, []);
+
+  /** 最初の1冊を入れたときのログインのお知らせ（`LoginNudge`） */
+  const [nudgeOpen, setNudgeOpen] = useState(false);
+  /** 同じ選択で何冊もまとめて入るので、確かめるのは最初の1回だけにする */
+  const nudgeChecked = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -499,6 +507,17 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
       setBooks((prev) => ({ ...prev, [book.id]: book }));
       patchStage(stage.id, (s) => ({ ...s, items: [...s.items, item] }));
 
+      // 棚が空だったところへ最初の1冊。ログインしていなければ一度だけ知らせる
+      if (!nudgeChecked.current && allItems(doc).length === 0 && !nudgeShown()) {
+        nudgeChecked.current = true;
+        void getSessionState().then((s) => {
+          if (s.signedIn && !s.anonymous) return;
+          markNudgeShown();
+          // 検索シートが閉じきってから出す（重なると何が起きたか分からない）
+          setTimeout(() => setNudgeOpen(true), 350);
+        });
+      }
+
       /**
        * ★ **入れてもシートは閉じない。**
        *
@@ -516,7 +535,7 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
         stage.items.length,
       );
     },
-    [addingTo, doc.stages, patchStage, sync],
+    [addingTo, doc, patchStage, sync],
   );
 
   const removeItem = useCallback(
@@ -921,6 +940,8 @@ export function RoadmapEditor({ roadmap, books: initialBooks, serverHasRow, summ
         durationMs={6000}
         action={{ label: "取り消す", onClick: undoRemove }}
       />
+
+      <LoginNudge open={nudgeOpen} onClose={() => setNudgeOpen(false)} />
 
       <CompletionSheet
         open={completed}
